@@ -30,7 +30,7 @@ PRESETS = {
     "Ohne Rauschen: ein Fehler, ewiges Echo": {"a": "TFT", "b": "TFT", "eps": 0.0, "q": DEFAULT_Q},
 }
 PRESET_HELP = {
-    "Tit-for-Tat gegen sich selbst, 5 % Fehler": "Eine Verwechslung löst bei zwei Tit-for-Tat ein Echo aus, das erst ein zweiter Fehler beendet.",
+    "Tit-for-Tat gegen sich selbst, 5 % Fehler": "Eine Verwechslung löst bei zwei Tit-for-Tat ein Echo aus, aus dem nur ein weiterer Fehler herausführt, zur Kooperation oder in die gegenseitige Defektion.",
     "Großzügiges Tit-for-Tat gegen sich selbst": "Mit Vergebung q = 0,33 endet das Echo im Mittel nach etwa drei Runden.",
     "Pavlov gegen sich selbst": "Pavlov korrigiert einen Fehler nach zwei Runden von selbst.",
     "Pavlov gegen Immer-Defektieren": "Die Schwäche: Pavlov kooperiert abwechselnd mit einem Dauer-Defektierer und zahlt dafür.",

@@ -84,7 +84,7 @@ def finite_payoff(a: Memory1, b: Memory1, eps: float, rounds: int) -> tuple[floa
 def average_payoff(a: Memory1, b: Memory1, eps: float, horizon: int = C.HORIZON) -> tuple[float, float]:
     """Langfristige mittlere Auszahlung je Runde für (A, B).
 
-    ε > 0 und die Kette ist irreduzibel: Dauerverteilung (gilt nach etwa 1/ε Runden). Sonst, etwa bei ε = 0 mit festen Strategien,
+    ε > 0 und die Kette ist irreduzibel: Dauerverteilung (Grenzwert langer Beziehungen). Sonst, etwa bei ε = 0 mit festen Strategien,
     gibt es keine eindeutige Dauerverteilung: dann der Mittelwert der ersten `horizon` Runden."""
     mat = transition_matrix(a, b, eps)
     if eps > 0.0 and bool((mat > 1e-12).all()):

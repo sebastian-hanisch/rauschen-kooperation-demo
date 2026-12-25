@@ -79,3 +79,12 @@ def test_without_noise_the_page_reports_that_tft_never_recovers():
     at.run(timeout=TIMEOUT)
     assert not at.exception, [str(e) for e in at.exception]
     assert any("nie" in w.value for w in at.warning)
+
+
+def test_the_exploiter_box_compares_pavlov_with_generous_tit_for_tat_correctly_for_every_forgiveness():
+    """Gegen Immer-Defektieren liegt Pavlov bei q = 0,33 unter großzügigem Tit-for-Tat, bei q = 0,8 darüber (0,675 gegen 0,38 bei 5 % Rauschen)."""
+    for q, wanted, unwanted in ((0.33, "Pavlov bekommt von den dreien am wenigsten", "mehr als großzügiges"), (0.8, "mehr als großzügiges Tit-for-Tat", "am wenigsten")):
+        at = _fresh_app()
+        next(s for s in at.slider if s.key == "q_slider").set_value(q).run(timeout=TIMEOUT)
+        box = next(w.value for w in at.warning if "Gegen Immer-Defektieren" in w.value)
+        assert wanted in box and unwanted not in box, (q, box)

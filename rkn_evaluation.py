@@ -109,8 +109,8 @@ def verdict(an: Analysis, settings: Settings) -> tuple[str, str]:
     la, lb = strategies[settings.a].label, strategies[settings.b].label
     pair = f"{la} gegen {lb}"
     if an.recovery == float("inf"):
-        return "warning", (f"{pair}: Nach einer Verwechslung kehren beide **nie** zur gegenseitigen Kooperation zurück. Ohne einen zweiten Fehler "
-                           f"läuft das Echo ewig; ihre langfristige Auszahlung liegt bei {fmt(an.long_a)}.")
+        return "warning", (f"{pair}: Nach einer Verwechslung kehren beide **nie** zur gegenseitigen Kooperation zurück. Ohne weitere Fehler "
+                           f"bleibt es dabei; ihre langfristige Auszahlung liegt bei {fmt(an.long_a)}.")
     if an.recovery <= 3.5:
         return "success", (f"{pair}: Die Kooperation ist im Mittel nach **{fmt(an.recovery, 1)} Runden** wieder da. Langfristig erzielt A "
                            f"{fmt(an.long_a)} Punkte je Runde.")

@@ -56,7 +56,7 @@ st.markdown(
     """
 Zwei Spediteure tauschen jede Woche Rückladungen. Manchmal wird eine Aktion **verwechselt**: eine Rückladung kommt nicht an, ein Auftrag geht
 unter. Für Tit-for-Tat ist das fatal, denn ein einzelner Fehler löst ein **Echo** aus: A sieht eine Defektion und vergilt, B sieht die Vergeltung
-und vergilt zurück, und so geht es weiter, bis ein zweiter Fehler das Echo zufällig beendet. Diese Demo rechnet das **exakt** (als Markov-Kette
+und vergilt zurück, und so geht es weiter, bis ein weiterer Fehler eingreift: Er führt zurück zur Kooperation oder, gleich wahrscheinlich, in die gegenseitige Defektion. Diese Demo rechnet das **exakt** (als Markov-Kette
 über die vier Ergebnisse der letzten Runde) und zeigt zwei Auswege: **Vergebung** (großzügiges Tit-for-Tat) und **Pavlov**, das einen Fehler nach
 zwei Runden selbst korrigiert.
 
@@ -117,7 +117,7 @@ with st.sidebar:
     eps = st.slider("Rauschen ε", *bounds("eps_slider"), step=C.EPS_STEP, key="eps_slider",
                     help="Wahrscheinlichkeit, dass die ausgeführte Aktion die andere ist als die beabsichtigte.")
     q = st.slider("Vergebung q des großzügigen Tit-for-Tat", *bounds("q_slider"), step=C.Q_STEP, key="q_slider",
-                  help="Wahrscheinlichkeit, mit der es nach einer Defektion des anderen trotzdem kooperiert. Bei 5/3/1/0 liegt der oft genannte Richtwert bei 1/3.")
+                  help="Wahrscheinlichkeit, mit der es nach einer Defektion des anderen trotzdem kooperiert.")
     st.markdown("**Anzeige**")
     rounds = st.slider("Gezeigte Runden", *bounds("rounds_slider"), key="rounds_slider", help="Länge der Spur. Die Zahlen sind exakt und hängen nicht davon ab.")
     seed = st.number_input("Zufalls-Seed der Spur", *bounds("seed_input"), key="seed_input", step=1)
@@ -148,7 +148,7 @@ m3.metric("Erholungszeit nach einem Fehler", "nie" if an.recovery == float("inf"
           delta="bis wieder beide kooperieren", delta_color="off")
 m4.metric("Runden mit beidseitiger Kooperation", f"{fmt(an.coop_share * 100, 0)} %", delta="langfristig", delta_color="off")
 st.caption(
-    "Langfristig heißt: die Dauerverteilung der Kette; sie gilt erst nach etwa 1/ε Runden. Ohne Rauschen gibt es keine eindeutige Dauerverteilung, dort ist der "
+    "Langfristig heißt: die Dauerverteilung der Kette; der Mittelwert über endlich viele Runden erreicht sie erst bei langen Beziehungen. Ohne Rauschen gibt es keine eindeutige Dauerverteilung, dort ist der "
     f"Wert der Mittelwert der ersten {C.HORIZON} Runden."
 )
 
@@ -167,7 +167,7 @@ labels = {k: s.label for k, s in strategies.items()}
 st.plotly_chart(build_eps_curves(_curves(settings.q), labels), width="stretch", key="eps_chart")
 st.info(
     "Zwei Tit-for-Tat landen für **jedes** ε > 0 langfristig bei genau (T + R + P + S) / 4 = 2,25 Punkten je Runde: die Dauerverteilung ist gleichverteilt über die vier "
-    "Ergebnisse. Der Sprung gegenüber 3,00 ohne Fehler ist real, wird aber erst nach etwa 1/ε Runden erreicht; über 200 Runden bei 1 % Rauschen sind es noch "
+    "Ergebnisse. Der Sprung gegenüber 3,00 ohne Fehler ist real, wird aber erst bei langen Beziehungen erreicht; über 200 Runden bei 1 % Rauschen sind es noch "
     f"{fmt(E.A.finite_payoff(strategies['TFT'], strategies['TFT'], 0.01, FINITE_HORIZON)[0])}. Großzügiges Tit-for-Tat und Pavlov liegen bei 5 % Rauschen langfristig "
     f"bei {fmt(E.A.average_payoff(strategies['GTFT'], strategies['GTFT'], 0.05)[0])} und {fmt(E.A.average_payoff(strategies['PAVLOV'], strategies['PAVLOV'], 0.05)[0])}."
 )
@@ -184,7 +184,7 @@ if rec["TFT"] == float("inf"):
 else:
     st.info(
         f"Tit-for-Tat braucht im Mittel {fmt(rec['TFT'], 1)} Runden, großzügiges Tit-for-Tat {fmt(rec['GTFT'], 1)}, Pavlov {fmt(rec['PAVLOV'], 1)}. "
-        "Bei Tit-for-Tat beendet erst ein weiterer Fehler das Echo; je seltener Fehler sind, desto länger dauert es."
+        "Aus dem Echo führt bei Tit-for-Tat nur ein weiterer Fehler heraus, zurück zur Kooperation oder, gleich wahrscheinlich, in die gegenseitige Defektion; je seltener Fehler sind, desto länger dauert die Erholung."
     )
 st.markdown("---")
 
@@ -196,8 +196,15 @@ cross = _cross(settings.eps, settings.q)
 st.plotly_chart(build_cross(cross, labels), width="stretch", key="cross_chart")
 keys = list(C.STRATEGY_KEYS)
 i_p, i_t, i_g, i_d = keys.index("PAVLOV"), keys.index("TFT"), keys.index("GTFT"), keys.index("ALLD")
+pav, gtft = round(cross[i_p][i_d], 2), round(cross[i_g][i_d], 2)
+if pav < gtft:
+    pavlov_rank = "Pavlov bekommt von den dreien am wenigsten"
+elif pav > gtft:
+    pavlov_rank = "Pavlov bekommt weniger als Tit-for-Tat, bei dieser Vergebung q aber mehr als großzügiges Tit-for-Tat"
+else:
+    pavlov_rank = "Pavlov bekommt weniger als Tit-for-Tat und, auf zwei Stellen gerundet, gleich viel wie großzügiges Tit-for-Tat"
 st.warning(
-    f"Gegen Immer-Defektieren erzielt Tit-for-Tat {fmt(cross[i_t][i_d])}, großzügiges Tit-for-Tat {fmt(cross[i_g][i_d])} und Pavlov nur {fmt(cross[i_p][i_d])}: "
+    f"Gegen Immer-Defektieren erzielt Tit-for-Tat {fmt(cross[i_t][i_d])}, großzügiges Tit-for-Tat {fmt(cross[i_g][i_d])} und Pavlov {fmt(cross[i_p][i_d])}. {pavlov_rank}: "
     "Pavlov kooperiert abwechselnd mit einem Dauer-Defektierer und zahlt dafür. Die Fehlertoleranz ist kein Geschenk, sie hat einen Preis gegen Ausbeuter."
 )
 
@@ -214,8 +221,8 @@ st.markdown(
 | **Beide sehen die ausgeführte Aktion** | Wenn ein Spieler nur seine Absicht kennt oder die Beobachtung selbst verrauscht ist, ändert sich die Kette. Das Modell kennt nur Verwechslung bei der Ausführung. | - |
 | **Fehler sind unabhängig mit gleicher Rate** | Gebündelte Fehler (ein Systemausfall hintereinander) oder Fehler nur bei einem der beiden verändern die Erholungszeiten. | - |
 | **Zwei feste Partner** | Wechselnde Partner brauchen Reputation statt Gedächtnis. | - |
-| **Pavlov ist hier „gut“** | Gegen Immer-Defektieren zahlt Pavlov am meisten (Experiment 3), und in Turnieren mit angepassten Gegnern gilt es in der Literatur als nicht robust. | - |
-| **Dauerverteilung als Maß** | Sie gilt erst nach etwa 1/ε Runden; bei seltenen Fehlern und kurzen Beziehungen ist die Auszahlung über eine endliche Länge näher an 3,00 (Experiment 1). | - |
+| **Pavlov ist hier „gut“** | Gegen Immer-Defektieren erzielt Pavlov weniger als Tit-for-Tat, bei kleiner Vergebung q auch weniger als großzügiges Tit-for-Tat (Experiment 3). Ziehen beide nicht gleichzeitig, sondern abwechselnd, korrigiert Pavlov Fehler nicht (Imhof u. a. 2007). | - |
+| **Dauerverteilung als Maß** | Sie beschreibt lange Beziehungen; bei seltenen Fehlern und kurzen Beziehungen ist die Auszahlung über eine endliche Länge näher an 3,00 (Experiment 1). | - |
 """
 )
 
@@ -239,14 +246,10 @@ also $(T + R + P + S)/4$ unabhängig von $\varepsilon$.
 bis zum nächsten $(C,C)$. Nach einer Verwechslung von A ist der Startzustand $(D, C)$. Ohne Rauschen gilt: Pavlov $t = 2$, großzügiges
 Tit-for-Tat $t = 1/q$, Tit-for-Tat $t = \infty$ (das Echo $(C,D) \to (D,C) \to \dots$ ist geschlossen).
 
-**Literatur.** Molander (1985), *The optimal level of generosity in a selfish, uncertain environment*, Journal of Conflict Resolution 29,
-611–618 (Tit-for-Tat bricht schon bei wenig Rauschen ein, Großzügigkeit hilft); Nowak und Sigmund (1992), *Tit for tat in heterogeneous
-populations*, Nature 355, 250–253 (großzügiges Tit-for-Tat; der Richtwert 1/3 stammt aus Sekundärquellen, nicht aus dem Volltext); Nowak und
-Sigmund (1993), *A strategy of win-stay, lose-shift that outperforms tit-for-tat in the Prisoner's Dilemma game*, Nature 364, 56–58 (Pavlov
-korrigiert Fehler und beutet Immer-Kooperierer aus); Imhof, Fudenberg und Nowak (2007), *Tit-for-tat or win-stay, lose-shift?*, Journal of
-Theoretical Biology (erwartete Auszahlung zweier Tit-for-Tat unter Rauschen $(R+S+T+P)/4$); Wu und Axelrod (1995), *How to cope with noise in
-the iterated prisoner's dilemma*, Journal of Conflict Resolution (großzügiges Tit-for-Tat gegen nicht angepasste Gegner, Pavlov nicht robust).
-Nur Zusammenfassungen gelesen, nicht die Volltexte.
+**Literatur.** Imhof, L. A., Fudenberg, D., Nowak, M. A. (2007): Tit-for-tat or win-stay, lose-shift? *Journal of Theoretical Biology* 247, 574–580.
+Darin: Zwei Tit-for-Tat erhalten unter Rauschen im Mittel $(R+S+T+P)/4$; um nach gelegentlichen Fehlern zur Kooperation zurückzufinden, braucht es Vergebung;
+Win-Stay-Lose-Shift (Pavlov) korrigiert Fehler und beutet Immer-Kooperierer aus, wird aber von Dauer-Defektierern jede zweite Runde ausgebeutet. Die Arbeit nennt
+für die Vergebung Fudenberg und Maskin (1990), Molander (1985) sowie Nowak und Sigmund (1992), für Win-Stay-Lose-Shift Nowak und Sigmund (1993).
         """
     )
 

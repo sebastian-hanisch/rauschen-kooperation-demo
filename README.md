@@ -12,7 +12,7 @@ Rationalität sind Modellannahmen.
 
 ## Warum dieses Problem
 
-Ein einzelner Fehler lässt zwei Tit-for-Tat ewig abwechselnd vergelten (ein **Echo**), bis ein zweiter Fehler es zufällig beendet. Die Frage ist, wie teuer das langfristig ist,
+Ein einzelner Fehler lässt zwei Tit-for-Tat abwechselnd vergelten (ein **Echo**), bis ein weiterer Fehler eingreift: Er führt zurück zur Kooperation oder, gleich wahrscheinlich, in die gegenseitige Defektion. Die Frage ist, wie teuer das langfristig ist,
 wie schnell sich Kooperation erholt und was Vergebung und Pavlov dafür bezahlen.
 
 ## Modell
@@ -24,7 +24,7 @@ Voreinstellung 0,33) und Pavlov. Die App erklärt jede mit Beschreibung, Koopera
 ## Methodik
 
 - **Langfristige Auszahlung:** Dauerverteilung der Kette (`average_payoff`, ε > 0); bei ε = 0 gibt es keine eindeutige Dauerverteilung, dort der Mittelwert der ersten 1000 Runden.
-- **Endliche Länge:** `finite_payoff`: exakte Fortschreibung der Verteilung über die ersten n Runden. Die Dauerverteilung gilt erst nach etwa 1/ε Runden.
+- **Endliche Länge:** `finite_payoff`: exakte Fortschreibung der Verteilung über die ersten n Runden. Der Mittelwert über endlich viele Runden erreicht die Dauerverteilung erst bei langen Beziehungen.
 - **Erholungszeit:** `recovery_time`: erwartete Runden bis wieder (C,C), ausgehend vom Ergebnis, das eine Verwechslung von A hinterlässt: lineares System auf den übrigen
   Zuständen, unendlich, wenn (C,C) nicht sicher erreichbar ist.
 
@@ -35,7 +35,7 @@ Auszahlungen 5/3/1/0, Strategien gegen sich selbst, wenn nicht anders genannt.
 | Frage | Befund | Test |
 |---|---|---|
 | Was zahlen zwei Tit-for-Tat unter Rauschen? | Langfristig genau 2,25 = (T+R+P+S)/4 für **jedes** ε > 0 (die Dauerverteilung ist gleichverteilt), gegen 3,00 ohne Fehler. | `test_tft_pair_pays_2_25_for_every_positive_noise_and_3_without`, `test_tft_pair_is_uniform_for_every_noise_and_pays_the_average_of_the_four_outcomes` |
-| Wie schnell ist das erreicht? | Erst nach etwa 1/ε Runden: über 20 Runden bei 1 % Rauschen sind es noch 2,90, über 200 Runden 2,46. | `test_tft_over_200_rounds_at_one_percent_noise` |
+| Wie schnell ist das erreicht? | Erst bei langen Beziehungen: über 20 Runden bei 1 % Rauschen sind es noch 2,90, über 200 Runden 2,46, langfristig 2,25. | `test_tft_over_200_rounds_at_one_percent_noise` |
 | Wie lange dauert die Erholung? | Tit-for-Tat: ohne Rauschen nie (das Echo ist geschlossen), bei 1 % im Mittel 150,5 Runden, bei 5 % 30,5. Großzügiges Tit-for-Tat: 1/q = 3,03 Runden ohne, 3,14 bei 5 %. Pavlov: genau 2 Runden ohne, 2,33 bei 5 %. | `test_recovery_times`, `test_gtft_without_noise_recovers_in_one_over_q_rounds` |
 | Langfristig bei 5 % Rauschen? | Immer kooperieren 2,947, Immer defektieren 1,147, Tit-for-Tat 2,25, großzügiges Tit-for-Tat 2,858, Pavlov 2,777. | `test_symmetric_long_run_payoffs_at_five_percent` |
 | Was kostet die Fehlertoleranz gegen einen Ausbeuter? | Gegen Immer-Defektieren (5 %): Tit-for-Tat 1,10, großzügiges Tit-for-Tat 0,80, Pavlov 0,675. Pavlov beutet Immer-Kooperieren aus (3,825 gegen 1,575). | `test_the_exploiter_cost_at_five_percent` |
@@ -44,9 +44,8 @@ Auszahlungen 5/3/1/0, Strategien gegen sich selbst, wenn nicht anders genannt.
 ### Befunde gegenüber dem Plan
 
 Der Plan der Linie erwartete „zwei Tit-for-Tat fallen auf ca. (R+S+T+P)/4; großzügiges Tit-for-Tat und Pavlov halten Kooperation“. Das bestätigt sich exakt, mit zwei Präzisierungen:
-(1) der Wert 2,25 ist eine **Dauerverteilung** und kein Wert für kurze Beziehungen (über 200 Runden bei 1 % sind es 2,46); (2) Pavlov hält Kooperation untereinander, **verliert aber
-am meisten gegen einen Dauer-Defektierer**, mehr als Tit-for-Tat und großzügiges Tit-for-Tat. In der Literatur gilt Pavlov unter Rauschen mit angepassten Gegnern deshalb nicht
-als robust (Wu/Axelrod 1995, nur über die Zusammenfassung gelesen).
+(1) der Wert 2,25 ist eine **Dauerverteilung** und kein Wert für kurze Beziehungen (über 200 Runden bei 1 % sind es 2,46); (2) Pavlov hält Kooperation untereinander, **erzielt aber
+gegen einen Dauer-Defektierer weniger als Tit-for-Tat** und bei der Voreinstellung q = 0,33 auch weniger als großzügiges Tit-for-Tat (Immer kooperieren erzielt noch weniger; bei q = 0,8 liegt großzügiges Tit-for-Tat unter Pavlov). Auch Imhof, Fudenberg und Nowak (2007) halten fest, dass Pavlov von Dauer-Defektierern jede zweite Runde ausgebeutet wird, Tit-for-Tat nicht.
 
 ## Ehrliche Grenzen
 
@@ -54,7 +53,7 @@ als robust (Wu/Axelrod 1995, nur über die Zusammenfassung gelesen).
 - **Beide sehen die ausgeführte Aktion:** private oder verrauschte Beobachtung ist nicht modelliert.
 - **Unabhängige Fehler mit gleicher Rate**, gebündelte Fehler ändern die Zeiten.
 - **Zwei feste Partner**, keine Reputation, keine Population.
-- **Richtwert 1/3 für die Vergebung:** aus Sekundärquellen, nicht aus dem Volltext von Nowak/Sigmund (1992).
+- **Die Voreinstellung q = 0,33 ist gewählt:** Die Demo rechnet kein bestes q.
 
 ## Verifikation
 
