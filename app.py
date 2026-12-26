@@ -66,6 +66,17 @@ Rangfolge verändert, hier wird der Mechanismus berechnet.
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/vergeben-bei-fehlern-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Zwei Partner können sich Woche für Woche gegenseitig helfen. Wer **Tit-for-Tat** spielt, tut, was der andere zuletzt getan hat. Spielen beide so und kommt einmal ein Angebot aus Versehen nicht an, vergelten sich beide im Wechsel: ein **Echo**. Erst ein weiteres Versehen ändert daran etwas, und es kann auch dazu führen, dass gar keiner mehr hilft. Die Demo zeigt zwei Auswege: **großzügiges Tit-for-Tat**, das eine ausgebliebene Hilfe manchmal verzeiht, und **Pavlov**, das bei Erfolg beim Bisherigen bleibt und sonst wechselt. Beide finden rasch zurück. Gegen einen Partner, der nie hilft, kostet diese Nachsicht aber. Das Modell ist stark vereinfacht, die Punktwerte sind gewählt, nicht gemessen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/vergeben-bei-fehlern-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert ein Fehler im wiederholten Dilemma", expanded=True):
     st.markdown(
         """
@@ -229,6 +240,28 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/vergeben-bei-fehlern-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind vier Auszahlungen, die Strategien beider Spieler als Kooperationswahrscheinlichkeiten nach dem letzten Ergebnis und die Fehlerrate $\varepsilon$. Gesucht sind die langfristige Auszahlung je Runde und die erwartete Zahl der Runden, bis nach einem Fehler wieder beide kooperieren.
+
+| Symbol | Bedeutung |
+|---|---|
+| $T$, $R$, $P$, $S$ | Auszahlung: allein defektieren, beide kooperieren, beide defektieren, allein kooperieren |
+| $(x, y)$ | Ergebnis der letzten Runde: eigene Aktion und Aktion des anderen (in der Kette: Aktion von A und von B) |
+| $p_{xy}$, $p$ | Wahrscheinlichkeit, nach diesem Ergebnis kooperieren zu wollen |
+| $q$ | Wahrscheinlichkeit, mit der großzügiges Tit-for-Tat eine Defektion verzeiht |
+| $\varepsilon$ | Wahrscheinlichkeit, dass eine Aktion vertauscht wird |
+| $c$, $c_A$, $c_B$ | Wahrscheinlichkeit, dass wirklich kooperiert wird (allgemein, von A, von B) |
+| $P$, $\pi$ | Übergangsmatrix des Paares (etwas anderes als die Auszahlung $P$) und ihre Dauerverteilung |
+| $u$ | Auszahlungen eines Spielers in den vier Zuständen |
+| $Q$, $I$, $\mathbf{1}$ | $P$ ohne den Zustand $(C,C)$, Einheitsmatrix, Vektor aus Einsen |
+| $t$ | erwartete Zahl der Runden bis zum nächsten $(C,C)$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/vergeben-bei-fehlern-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Zustand.** Das Ergebnis der letzten Runde $(x, y) \in \{C, D\}^2$: vier Zustände. Eine Strategie ist die Wahrscheinlichkeit $p_{xy}$,
